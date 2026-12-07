@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hilda the Séance Oracle</title>
+<style>
+  :root { --bone: #efe4c6; --ochre: #c9a45c; --ink: #2a1d0b; --emerald: #2fe39a; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; display: grid; place-items: center; color: var(--bone);
+    font-family: "IM Fell English", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+    background: radial-gradient(ellipse at 50% 35%, #2b2110 0%, #120d06 55%, #050403 100%);
+  }
+  main { width: min(560px, 92vw); text-align: center; padding: 2rem 0; }
+  .langs { position: fixed; top: 14px; right: 16px; display: flex; gap: 6px; }
+  .langs button { background: none; border: 1px solid #5b4420; color: #cdbf95; padding: .2rem .55rem; cursor: pointer; font: inherit; font-size: .8rem; }
+  .langs button[aria-pressed="true"] { background: #5b4420; color: var(--bone); }
+  .portrait {
+    width: 210px; height: 210px; margin: 0 auto; border-radius: 50%; overflow: hidden;
+    -webkit-mask-image: radial-gradient(circle, #000 58%, transparent 72%); mask-image: radial-gradient(circle, #000 58%, transparent 72%);
+    animation: breathe 4s ease-in-out infinite;
+  }
+  .portrait img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  @keyframes breathe { 50% { filter: brightness(1.18) drop-shadow(0 0 22px rgba(47, 227, 154, .45)); } }
+  h1 { font-weight: 400; font-size: clamp(1.9rem, 5vw, 2.8rem); margin: .4rem 0 0; letter-spacing: .03em; text-shadow: 0 2px 0 #000, 0 0 30px rgba(255, 166, 70, .35); }
+  h1 span { display: block; font-size: .42em; letter-spacing: .4em; color: var(--ochre); text-transform: uppercase; margin: .3em 0; }
+  .status { font-size: 1.15rem; margin: 1.3rem 0 .3rem; min-height: 1.5em; }
+  .whisper { font-style: italic; color: #cdbf95; min-height: 3em; margin: .2rem 0 1rem; transition: opacity .6s; }
+  .why { font-size: .82rem; color: #9d9476; line-height: 1.5; margin: 0 auto 1rem; max-width: 46ch; }
+  .timer { font-family: ui-monospace, Consolas, monospace; font-size: .8rem; color: #8d8668; }
+  .parlors { display: flex; justify-content: center; gap: 14px; margin: 1rem 0 0; font-family: ui-monospace, Consolas, monospace; font-size: .72rem; color: #a9b59a; }
+  .parlors span { border: 1px solid #3c4a33; padding: .25rem .6rem; background: rgba(0, 0, 0, .35); }
+  .parlors .ok { border-color: var(--emerald); color: var(--emerald); }
+  .enter {
+    display: inline-block; margin-top: 1rem; padding: .7rem 1.6rem; background: #5b4420; color: var(--bone);
+    border: 2px solid var(--ochre); text-decoration: none; font-size: 1.1rem; box-shadow: 0 0 24px rgba(201, 164, 92, .35);
+  }
+  .enter[hidden] { display: none; }
+  .flame { display: inline-block; animation: flick 1.4s ease-in-out infinite; }
+  @keyframes flick { 50% { opacity: .55; transform: translateY(-1px) scale(.95); } }
+</style>
+</head>
+<body>
+<div class="langs"><button data-lang="fr">FR</button><button data-lang="en">EN</button></div>
+<main>
+  <div class="portrait"><img src="/static/hilda.png" alt="Hilda"></div>
+  <h1>Hilda <span>the</span> Séance Oracle</h1>
+  <p class="status" id="status"></p>
+  <p class="whisper" id="whisper"></p>
+  <a class="enter" id="enter" hidden></a>
+  <p class="why" id="why"></p>
+  <p class="timer" id="timer"></p>
+  <div class="parlors" id="parlors"></div>
+</main>
+<script>
+const T = {
+  fr: {
+    checking: "Hilda vérifie si son salon est ouvert…",
+    waking: "Hilda se réveille", ready: "Hilda t'attend.", enter: "Entrer dans le salon",
+    paused: "Hilda se repose pour le moment. Reviens un peu plus tard.",
+    slow: "Les grimoires sont très demandés ce soir. Hilda insiste, garde cette page ouverte.",
+    why: "Son réveil prend 2 à 5 minutes : elle charge sur une carte graphique les modèles ouverts de Kyutai qui lui servent d'oreille et de voix. Ensuite, tout se passe en direct.",
+    parlor: ["Salon I", "Salon II"],
+    stages: { RUNNING: "s'allume", READY: "prêt", SLEEPING: "endormi", WAKING: "se réveille", APP_STARTING: "se réveille", RUNNING_APP_STARTING: "se réveille", BUILDING: "se prépare", RUNTIME_ERROR: "pas de place", PAUSED: "fermé", UNKNOWN: "…" },
+    whispers: ["« Je rallume les bougies. Ne touche à rien. »", "« Les cartes s'ébrouent. Elles détestent qu'on les réveille. »",
+               "« Je dépoussière ma boule de cristal. Patience, mortel. »", "« Mon oreille enchantée s'accorde… »",
+               "« Une seconde, je retrouve ma voix. Elle était sous le chat. »"],
+  },
+  en: {
+    checking: "Hilda is checking whether her parlor is open…",
+    waking: "Hilda is waking up", ready: "Hilda is waiting for you.", enter: "Enter the parlor",
+    paused: "Hilda is resting for now. Come back a little later.",
+    slow: "The grimoires are in high demand tonight. Hilda is insisting; keep this page open.",
+    why: "Waking takes 2 to 5 minutes: she loads Kyutai's open models, her ear and her voice, onto a graphics card. After that, everything happens live.",
+    parlor: ["Parlor I", "Parlor II"],
+    stages: { RUNNING: "lighting up", READY: "ready", SLEEPING: "asleep", WAKING: "waking", APP_STARTING: "waking", RUNNING_APP_STARTING: "waking", BUILDING: "preparing", RUNTIME_ERROR: "no room", PAUSED: "closed", UNKNOWN: "…" },
+    whispers: ["“I'm relighting the candles. Touch nothing.”", "“The cards are stirring. They hate being woken.”",
+               "“Dusting off my crystal ball. Patience, mortal.”", "“My enchanted ear is tuning itself…”",
+               "“One moment, I'm finding my voice. It was under the cat.”"],
+  },
+};
+let lang = (navigator.language || "en").toLowerCase().startsWith("fr") ? "fr" : "en";
+const $ = (s) => document.querySelector(s);
+const t0 = Date.now(); let last = null, wi = 0, done = false;
+const inFrame = window.self !== window.top;
+
+function render() {
+  const L = T[lang]; document.documentElement.lang = lang;
+  document.querySelectorAll(".langs button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
+  $("#why").textContent = L.why; $("#enter").textContent = L.enter;
+  if (!last) { $("#status").textContent = L.checking; return; }
+  const mins = (Date.now() - t0) / 60000;
+  if (last.ready_url) $("#status").textContent = L.ready;
+  else if (last.all_paused) $("#status").textContent = L.paused;
+  else $("#status").innerHTML = `<span class="flame">🕯</span> ${L.waking}… <span class="flame">🕯</span>`;
+  if (!last.ready_url && !last.all_paused && mins > 8) $("#whisper").textContent = L.slow;
+  $("#parlors").innerHTML = "";
+  last.copies.forEach((c, i) => {
+    const s = document.createElement("span"); const st = c.ready ? "READY" : c.stage;
+    s.textContent = `${L.parlor[i] || c.repo} · ${L.stages[st] || st.toLowerCase()}`; if (c.ready) s.className = "ok";
+    $("#parlors").appendChild(s);
+  });
+}
+
+function tick() {
+  const s = Math.floor((Date.now() - t0) / 1000);
+  $("#timer").textContent = done ? "" : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+}
+
+function whisper() {
+  if (done || (last && (last.all_paused || (Date.now() - t0) / 60000 > 8))) return;
+  const w = T[lang].whispers; $("#whisper").textContent = w[wi++ % w.length];
+}
+
+async function poll() {
+  try { last = await (await fetch("/api/status", { cache: "no-store" })).json(); } catch { /* keep trying */ }
+  render();
+  if (last && last.ready_url && !done) {
+    done = true;
+    const a = $("#enter"); a.href = last.ready_url; a.hidden = false;
+    if (inFrame) a.target = "_blank"; // inside the huggingface.co frame: open the game in its own tab (microphone)
+    else setTimeout(() => { window.location.href = last.ready_url; }, 900);
+    return;
+  }
+  setTimeout(poll, 4000);
+}
+
+document.querySelectorAll(".langs button").forEach((b) => b.addEventListener("click", () => { lang = b.dataset.lang; render(); whisper(); }));
+render(); whisper(); poll(); setInterval(tick, 1000); setInterval(whisper, 7000); tick();
+</script>
+</body>
+</html>

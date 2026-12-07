@@ -35,7 +35,9 @@ AI at all.
 
 ## Play it
 
-- **Online:** https://huggingface.co/spaces/Chakoh/seance (Chrome or Edge recommended; allow the microphone).
+- **Online:** https://chakoh-hilda-lobby.hf.space (Chrome or Edge recommended; allow the microphone).
+  This free lobby wakes two GPU copies of the game (NVIDIA L4 and A10G) and sends you to the first one ready,
+  so a busy GPU pool never blocks the game. Waking takes 1 to 5 minutes; see `lobby/`.
 - **Locally, the simplest way (Linux + NVIDIA GPU, Docker with the NVIDIA Container Toolkit).** This is the exact
   image that runs the online Space:
 
