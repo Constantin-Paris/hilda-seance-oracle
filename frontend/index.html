@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Hilda the Séance Oracle</title>
+  <meta name="description" content="A five-minute bilingual voice tarot consultation with a wry Oracle.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='40' fill='%232fe39a'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- ===================================================== atmosphere layers -->
+  <svg class="lowpoly-table" id="lowpoly" aria-hidden="true" preserveAspectRatio="none"></svg>
+  <div class="table-art" id="table-art" aria-hidden="true"></div>
+  <div class="candle-light" aria-hidden="true"></div>
+  <div class="haze" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="vignette" aria-hidden="true"></div>
+
+  <!-- ===================================================== title screen -->
+  <section id="title-screen" class="screen" aria-labelledby="game-title">
+    <div class="title-card">
+      <div class="title-sigil" aria-hidden="true">
+        <svg viewBox="0 0 100 100"><g fill="none" stroke="currentColor" stroke-width="3"><circle cx="50" cy="50" r="40"/><path d="M50 10 L61 39 L90 39 L67 57 L76 86 L50 68 L24 86 L33 57 L10 39 L39 39 Z"/></g></svg>
+      </div>
+      <h1 id="game-title">Hilda <span>the</span> Séance Oracle</h1>
+      <p class="subtitle" data-i18n="subtitle">Une séance de cinq minutes avec Hilda pour tout savoir sur votre avenir.</p>
+      <button id="btn-start" class="btn btn-primary btn-large" data-i18n="start">Start Game</button>
+      <p class="title-hint" data-i18n="titleHint">Headphones recommended · Casque conseillé</p>
+      <p class="title-credit" data-i18n="titleCredit">Voice and listening powered by Kyutai's open models</p>
+    </div>
+  </section>
+
+  <!-- ===================================================== setup modals -->
+  <div id="modal-name" class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-name-title" hidden>
+    <form class="modal-card parchment-card" id="form-name" autocomplete="off">
+      <h2 id="modal-name-title" data-i18n="nameTitle">Who sits at my table?</h2>
+      <label class="field">
+        <span data-i18n="nameLabel">Your name</span>
+        <input id="input-name" type="text" maxlength="40" required placeholder="Constantin" spellcheck="false">
+      </label>
+      <fieldset class="lang-pick">
+        <legend data-i18n="langLabel">Language of the séance</legend>
+        <label class="pill-option"><input type="radio" name="lang" value="fr"><span>🇫🇷 Français</span></label>
+        <label class="pill-option"><input type="radio" name="lang" value="en" checked><span>🇬🇧 English</span></label>
+      </fieldset>
+      <button type="submit" class="btn btn-primary" data-i18n="continue">Continue</button>
+    </form>
+  </div>
+
+  <div id="modal-mode" class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-mode-title" hidden>
+    <form class="modal-card parchment-card" id="form-mode">
+      <h2 id="modal-mode-title" data-i18n="modeTitle">How will you speak to me?</h2>
+      <div class="mode-options">
+        <label class="mode-option">
+          <input type="radio" name="mode" value="open" checked>
+          <span class="mode-body">
+            <strong data-i18n="openMic">Open Mic</strong>
+            <small data-i18n="openMicDesc">I listen whenever it is your turn, and I sense when your thought is finished. Press Space or the Speak button to cut me off.</small>
+          </span>
+        </label>
+        <label class="mode-option">
+          <input type="radio" name="mode" value="closed">
+          <span class="mode-body">
+            <strong data-i18n="closedMic">Closed Mic</strong>
+            <small data-i18n="closedMicDesc">Hold Space or the Speak button while you talk; release when you are done.</small>
+          </span>
+        </label>
+      </div>
+      <p class="mode-note" id="mode-note" data-i18n="micNote">Your browser will ask for the microphone. You can also type or tap at any time.</p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" id="btn-mode-back" data-i18n="back">Back</button>
+        <button type="submit" class="btn btn-primary" data-i18n="begin">Begin the séance</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- ===================================================== game -->
+  <main id="game" class="game" hidden>
+    <!-- top-left utility bar -->
+    <nav class="utility-bar" aria-label="Utilities">
+      <button id="btn-settings" class="icon-btn" aria-expanded="false" aria-controls="settings-panel" title="Settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.4-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3.3h-4l-.4 2.7a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.4L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.4 2.5-1a7.4 7.4 0 0 0 1.7 1l.4 2.7h4l.4-2.7a7.4 7.4 0 0 0 1.7-1l2.5 1 2-3.4zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg>
+        <span class="sr-only" data-i18n="settings">Settings</span>
+      </button>
+      <button id="btn-research" class="icon-btn" aria-controls="research-drawer" title="Under the Hood: Kyutai Research">?</button>
+    </nav>
+
+    <section id="settings-panel" class="settings-panel parchment-card" hidden aria-label="Settings">
+      <h3 data-i18n="settings">Settings</h3>
+      <label class="field row">
+        <span data-i18n="language">Language</span>
+        <select id="set-lang"><option value="fr">Français</option><option value="en">English</option></select>
+      </label>
+      <label class="field row">
+        <span data-i18n="speakingMode">Speaking mode</span>
+        <select id="set-mode"><option value="open" data-i18n="openMic">Open Mic</option><option value="closed" data-i18n="closedMic">Closed Mic</option></select>
+      </label>
+      <label class="field">
+        <span data-i18n="bgmUpload">Background music (your own file)</span>
+        <input id="set-bgm-file" type="file" accept="audio/*">
+      </label>
+      <button type="button" class="btn btn-ghost btn-small" id="btn-bgm-default" data-i18n="bgmDefault">Use the parlor drone</button>
+      <label class="field slider"><span data-i18n="bgmVol">Music volume</span><input id="vol-bgm" type="range" min="0" max="1" step="0.01" value="0.35"></label>
+      <label class="field slider"><span data-i18n="sfxVol">Sound FX volume</span><input id="vol-sfx" type="range" min="0" max="1" step="0.01" value="0.7"></label>
+      <label class="field slider"><span data-i18n="voiceVol">Oracle voice volume</span><input id="vol-voice" type="range" min="0" max="1.5" step="0.01" value="1"></label>
+      <button type="button" class="btn btn-ghost btn-small" id="btn-restart" data-i18n="restartGame">Restart from the beginning</button>
+    </section>
+
+    <!-- the table -->
+    <section class="table-area" aria-label="Tarot table">
+      <div id="fan" class="fan" aria-label="Tarot deck"></div>
+      <div class="slots-stage" id="slots-stage">
+        <div class="slots" id="slots">
+          <div class="slot" data-slot="0"><span class="slot-label">I</span></div>
+          <div class="slot" data-slot="1"><span class="slot-label">II</span></div>
+          <div class="slot" data-slot="2"><span class="slot-label">III</span></div>
+        </div>
+      </div>
+      <div class="actions" id="actions">
+        <p class="chips-caption" id="chips-caption" aria-hidden="true"></p>
+        <div class="chips" id="chips" aria-label="Quick choices"></div>
+        <form class="text-input" id="form-text" autocomplete="off">
+          <input id="input-text" type="text" maxlength="300" data-i18n-placeholder="typePlaceholder" placeholder="Type to the Oracle…">
+          <button type="submit" class="btn btn-small" data-i18n="send">Send</button>
+        </form>
+      </div>
+
+      <!-- curved bottom dock -->
+      <footer class="dock">
+        <div class="name-bubble" id="name-bubble" title="Player">—</div>
+        <div class="dock-center">
+          <div class="progress" aria-label="Progress">
+            <span class="ball" data-ball="0"></span><span class="rail"></span>
+            <span class="ball" data-ball="1"></span><span class="rail"></span>
+            <span class="ball" data-ball="2"></span>
+          </div>
+          <button type="button" class="btn btn-primary btn-small next-btn" id="btn-next" disabled data-i18n="next">Next Step</button>
+        </div>
+        <button id="btn-speak" class="speak-btn" aria-label="Speak (hold Space)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1A7 7 0 0 0 19 11z"/></svg>
+          <span class="speak-hint" id="speak-hint" data-i18n="holdSpace">Hold Space or Click to talk</span>
+        </button>
+      </footer>
+    </section>
+
+    <!-- right column -->
+    <aside class="right-col" aria-label="The Oracle">
+      <div class="oracle-stage" id="oracle-stage">
+        <button type="button" class="stop-btn" id="btn-stop" aria-hidden="true" tabindex="-1"><span class="stop-icon" aria-hidden="true"></span><span data-i18n="stop">Stop</span></button>
+        <div class="oracle-visual" id="oracle-visual">
+          <img id="oracle-img" alt="The Oracle" hidden>
+          <svg id="oracle-fallback" class="oracle-fallback" viewBox="0 0 200 200" aria-hidden="true">
+            <defs><radialGradient id="hood" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="#2b3a2a"/><stop offset="1" stop-color="#070a07"/></radialGradient></defs>
+            <rect width="200" height="200" fill="#0b0f0a"/>
+            <path d="M100 18 C58 18 40 62 42 104 C44 140 30 168 18 200 L182 200 C170 168 156 140 158 104 C160 62 142 18 100 18 Z" fill="url(#hood)" stroke="#5c6b3a" stroke-width="2"/>
+            <ellipse cx="100" cy="100" rx="30" ry="38" fill="#030403"/>
+            <circle cx="88" cy="96" r="3.5" fill="#d9f99d"/><circle cx="112" cy="96" r="3.5" fill="#d9f99d"/>
+            <path d="M70 200 L84 150 L116 150 L130 200" fill="none" stroke="#8a6a2b" stroke-width="2"/>
+          </svg>
+        </div>
+        <div class="crystal" id="crystal" data-mood="arcane" aria-hidden="true">
+          <div class="crystal-glow"></div>
+          <div class="crystal-ball">
+            <div class="mist m1"></div><div class="mist m2"></div><div class="mist m3"></div>
+            <div class="caustic"></div><div class="shine"></div>
+          </div>
+          <div class="vad-ring" id="vad-ring"></div>
+          <div class="crystal-base"></div>
+        </div>
+      </div>
+
+      <section class="parchment" id="parchment" aria-label="Oracle Parchment">
+        <button class="parchment-toggle" id="btn-parchment" aria-expanded="false" data-i18n="parchment">Parchment</button>
+        <div class="parchment-inner">
+          <div class="quill" aria-hidden="true">
+            <svg viewBox="0 0 64 64"><path d="M54 4 C30 10 18 26 14 46 L10 58 L16 50 C34 46 48 30 54 4 Z" fill="#e9dcb8" stroke="#3a2a12" stroke-width="2"/><path d="M14 46 L40 18" stroke="#3a2a12" stroke-width="1.5"/><ellipse cx="12" cy="60" rx="8" ry="3" fill="#1a1208"/></svg>
+          </div>
+          <div class="tabs" role="tablist">
+            <button role="tab" class="tab active" aria-selected="true" data-tab="verbatim" data-i18n="verbatim">Verbatim</button>
+            <button role="tab" class="tab" aria-selected="false" data-tab="notes" data-i18n="notes">Oracle Notes</button>
+          </div>
+          <div class="tab-panel active" id="panel-verbatim" role="tabpanel">
+            <ol class="log" id="log-verbatim"></ol>
+            <p class="live-transcript" id="live-transcript" hidden></p>
+          </div>
+          <div class="tab-panel" id="panel-notes" role="tabpanel" hidden>
+            <ol class="log notes" id="log-notes"></ol>
+          </div>
+        </div>
+      </section>
+    </aside>
+  </main>
+
+  <!-- ===================================================== research drawer -->
+  <div id="research-drawer" class="modal drawer" role="dialog" aria-modal="true" aria-labelledby="research-title" hidden>
+    <div class="modal-card parchment-card research-card">
+      <button class="close-x" id="btn-research-close" aria-label="Close">×</button>
+      <h2 id="research-title" data-i18n="researchTitle">Under the Hood: Kyutai Research</h2>
+      <section class="live-panel" aria-label="Live">
+        <h3 data-i18n="liveTitle">Live at this table</h3>
+        <span id="status-chip" class="status-chip" role="status"></span>
+        <div class="ribbon" id="ribbon" aria-label="Delayed Stream Alignment Ribbon">
+          <span><b>Mimi Audio Frames (12.5 Hz)</b> <i id="tl-frames">0</i></span>
+          <span><b>Delayed Text Tokens (+0.5s)</b> <i id="tl-tokens">0</i></span>
+          <span><b>Pocket TTS Real-Time Factor</b> <i id="tl-rtf">—</i></span>
+        </div>
+      </section>
+      <div class="tabs" role="tablist">
+        <button role="tab" class="tab active" data-rtab="0" data-i18n="rTab1">Delayed Streams</button>
+        <button role="tab" class="tab" data-rtab="1" data-i18n="rTab2">Semantic VAD</button>
+        <button role="tab" class="tab" data-rtab="2" data-i18n="rTab3">Pocket TTS</button>
+      </div>
+      <article class="research-body" id="research-body"></article>
+      <section class="credits" aria-labelledby="credits-title">
+        <h3 id="credits-title" data-i18n="creditsTitle">Credits</h3>
+        <div id="credits-body"></div>
+      </section>
+    </div>
+  </div>
+
+  <!-- ===================================================== replay modal -->
+  <div id="modal-replay" class="modal" role="dialog" aria-modal="true" aria-labelledby="replay-title" hidden>
+    <div class="modal-card parchment-card summary-card">
+      <h2 id="replay-title" data-i18n="replayTitle">The curtain falls…</h2>
+      <p class="summary-meta" id="summary-meta"></p>
+      <div class="summary-cards" id="summary-cards"></div>
+      <div class="summary-balls" id="summary-balls" aria-hidden="true"></div>
+      <p class="summary-text" id="summary-text"></p>
+      <p class="summary-sign">— Hilda</p>
+      <p class="summary-replay" data-i18n="replayText">The cards return to the deck. Will you sit again?</p>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" id="btn-copy-summary" data-i18n="copySummary">Copy my reading</button>
+        <button class="btn btn-primary" id="btn-replay" data-i18n="playAgain">Play Again</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,40 @@
+[project]
+name = "arcana-of-the-delayed-stream"
+version = "1.0.0"
+description = "A 5-minute bilingual (FR/EN) voice tarot consultation powered 100% by Kyutai models (stt-1b-en_fr + pocket-tts) and a deterministic cartomancy engine."
+readme = "README.md"
+requires-python = ">=3.11,<3.15"
+# Core server: enough to run the full game in deterministic, non-AI `--mock-audio` mode.
+dependencies = [
+    "fastapi>=0.110",
+    "uvicorn[standard]>=0.29",
+    "pydantic>=2.6",
+    "numpy>=2.0,<2.3",
+]
+
+[project.optional-dependencies]
+# Kyutai models only. moshi 0.2.13 pins torch<2.10 (verified against the installed metadata).
+ai = [
+    "torch>=2.5,<2.10",
+    "moshi==0.2.13",
+    "pocket-tts>=4.0.1,<5",
+    "sentencepiece>=0.2.1,<0.3",
+    "safetensors>=0.4,<0.8",
+    "huggingface_hub>=0.24,<1.0",
+]
+test = [
+    "websockets>=12",
+]
+
+[tool.uv]
+package = false
+
+# CUDA 12.8 wheels for torch on Windows/Linux (RTX 3070 Laptop verified with torch 2.9.1+cu128).
+# macOS uses the default PyPI wheel (CPU/MPS; STT falls back to deterministic text input there).
+[[tool.uv.index]]
+name = "pytorch-cu128"
+url = "https://download.pytorch.org/whl/cu128"
+explicit = true
+
+[tool.uv.sources]
+torch = [{ index = "pytorch-cu128", marker = "sys_platform == 'win32' or sys_platform == 'linux'" }]
