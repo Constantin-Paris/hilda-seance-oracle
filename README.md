@@ -33,6 +33,24 @@ AI at all.
 
 ---
 
+## Play it
+
+- **Online:** https://huggingface.co/spaces/Chakoh/seance (Chrome or Edge recommended; allow the microphone).
+- **Locally, the simplest way (Linux + NVIDIA GPU, Docker with the NVIDIA Container Toolkit).** This is the exact
+  image that runs the online Space:
+
+  ```bash
+  git clone https://github.com/Constantin-Paris/hilda-seance-oracle && cd hilda-seance-oracle
+  docker build -t hilda .
+  docker run --rm --gpus all -p 7860:7860 hilda
+  # open http://localhost:7860 once the log says both models are ready (first boot downloads ~3 GB of weights)
+  ```
+
+  `localhost` counts as a secure origin, so the browser allows the microphone without HTTPS. Running on a remote
+  GPU box? Forward the port (`ssh -L 7860:localhost:7860 <host>`) and open `http://localhost:7860` locally.
+- **Without Docker:** see the quick start below. On Linux, prefix the run command with `NO_TORCH_COMPILE=1` to
+  match the tested setup (it skips `torch.compile`, which needs a C compiler and adds warm-up time).
+
 ## Quick start (local)
 
 Requirements: Python 3.11–3.14. An NVIDIA GPU is optional; without one you get voice output plus text/click input.
@@ -54,7 +72,8 @@ With pip instead of uv:
 ```bash
 python -m venv .venv && . .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install "torch>=2.5,<2.10" --index-url https://download.pytorch.org/whl/cu128   # or /whl/cpu
-pip install fastapi "uvicorn[standard]" pydantic "numpy>=2,<2.3" moshi==0.2.13 "pocket-tts>=4.0.1,<5" websockets
+pip install fastapi "uvicorn[standard]" pydantic "numpy>=2,<2.3" moshi==0.2.13 "pocket-tts>=4.0.1,<5" \
+    "sentencepiece>=0.2.1,<0.3" "safetensors>=0.4,<0.8" "huggingface_hub>=0.24,<1.0" websockets
 python -m backend.main
 ```
 
